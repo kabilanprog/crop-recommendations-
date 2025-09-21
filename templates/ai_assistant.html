@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* Chat styling */
+#chat-box {
+  height: 350px;
+  overflow-y: auto;
+  background: #f9f9f9;
+  font-family: "Segoe UI", sans-serif;
+}
+#chat-box div {
+  margin-bottom: 8px;
+}
+#chat-box b {
+  color: #2c3e50;
+}
+</style>
+
+<h2 class="mb-4">🤖 AI Assistant</h2>
+
+<div class="card p-3">
+  <div class="mb-3">
+    <label class="form-label fw-bold">🌐 Choose language</label>
+    <select id="chat-language" class="form-select fw-bold">
+      <option value="en">English</option>
+      <option value="ta">Tamil</option>
+      <option value="hi">Hindi</option>
+    </select>
+  </div>
+
+  <div id="chat-box" class="border rounded p-3 mb-3"></div>
+
+  <!-- Input & Buttons -->
+  <div class="d-flex gap-2 mb-2">
+    <input id="chat-input" type="text" class="form-control" placeholder="Ask a question..." />
+    <button id="chat-send" class="btn btn-primary">Send</button>
+  </div>
+
+  <!-- Clear Chat Button -->
+  <div class="text-end">
+    <button id="clear-chat" class="btn btn-danger btn-sm">🗑️ Clear Chat</button>
+  </div>
+</div>
+
+<script>
+// ================== Load Previous Chat ==================
+window.onload = function() {
+    let savedChats = localStorage.getItem("chatHistory");
+    if (savedChats) {
+        document.getElementById("chat-box").innerHTML = savedChats;
+        let chatBox = document.getElementById("chat-box");
+        chatBox.scrollTop = chatBox.scrollHeight; // Auto scroll to bottom
+    }
+};
+
+document.getElementById("chat-send").addEventListener("click", sendMessage);
+document.getElementById("chat-input").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") sendMessage();
+});
+
+async function sendMessage() {
+    const message = document.getElementById("chat-input").value.trim();
+    const language = document.getElementById("chat-language").value;
+
+    if (!message) return;
+
+    let chatBox = document.getElementById("chat-box");
+    chatBox.innerHTML += `<div><b>You:</b> ${message}</div>`;
+    document.getElementById("chat-input").value = "";
+
+    saveChatHistory();
+
+    let response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message, language: language })
+    });
+
+    let data = await response.json();
+    if (data.success) {
+        const botReply = data.reply;
+
+        chatBox.innerHTML += `
+          <div>
+            <b>Bot:</b> ${botReply}
+            <button onclick="speakReply(\`${botReply}\`, '${language}')" 
+                    class="btn btn-sm btn-outline-secondary ms-2">
+              🔊
+            </button>
+          </div>`;
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+        saveChatHistory();
+    }
+}
+
+// ================== Save Chat to localStorage ==================
+function saveChatHistory() {
+    let chatBox = document.getElementById("chat-box");
+    localStorage.setItem("chatHistory", chatBox.innerHTML);
+}
+
+// ================== Clear Chat ==================
+document.getElementById("clear-chat").addEventListener("click", async function() {
+    document.getElementById("chat-box").innerHTML = "";
+    localStorage.removeItem("chatHistory");
+
+    // Optional: clear on backend also
+    try {
+        await fetch("/clear_history", { method: "POST" });
+    } catch (e) {
+        console.warn("Could not clear server history:", e);
+    }
+});
+
+// ================== Speech Synthesis ==================
+let voices = [];
+function loadVoices() {
+    voices = speechSynthesis.getVoices();
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speakReply(text, language) {
+    if (!("speechSynthesis" in window)) {
+        alert("Speech synthesis not supported in this browser.");
+        return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    if (language === "ta") {
+        utterance.lang = "ta-IN";
+        let tamilVoice = voices.find(v => v.lang.toLowerCase().includes("ta"));
+        if (tamilVoice) utterance.voice = tamilVoice;
+    } else if (language === "hi") {
+        utterance.lang = "hi-IN";
+        let hindiVoice = voices.find(v => v.lang.toLowerCase().includes("hi"));
+        if (hindiVoice) utterance.voice = hindiVoice;
+    } else {
+        utterance.lang = "en-US";
+        let engVoice = voices.find(v => v.lang.toLowerCase().includes("en"));
+        if (engVoice) utterance.voice = engVoice;
+    }
+
+    utterance.rate = 1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utterance);
+}
+</script>
+
+{% endblock %}

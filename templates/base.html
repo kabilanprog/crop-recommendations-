@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crop AI-recommendation</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" 
+        integrity="sha512-pap8oC1fFz2k+Z+5j7n0f77xSdjxY3u7z3P03pFw6bI5E+iQYfH+plod7N0Qh0yZKkQf2i6n5+3qK/FGf3O3Yg==" 
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <style>
+    body {
+      background: url("{{ url_for('static', filename='css/green.jpg') }}") no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .content-box {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 30px auto;
+      max-width: 1000px;
+      width: 95%;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    button,
+    .btn,
+    input,
+    textarea,
+    select,
+    a.nav-link,
+    a,
+    label {
+      font-weight: bold !important;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.75) !important;
+    }
+
+    footer {
+      background: rgba(17, 17, 17, 0.85) !important;
+    }
+
+    header .nav-link {
+      color: green !important;
+    }
+
+    header .nav-link:hover {
+      color: darkgreen !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-light bg-opacity-75">
+
+    <!-- Language Dropdown as logo -->
+    <div class="dropdown">
+      <button class="btn btn-light dropdown-toggle d-flex align-items-center" type="button" id="logo-language-btn" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-translate me-2"></i>
+        <span id="logo-text">Crop AI</span>
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="logo-language-btn">
+        <li><a class="dropdown-item lang-option" href="#" data-lang="en"><i class="bi bi-flag"></i> English</a></li>
+        <li><a class="dropdown-item lang-option" href="#" data-lang="hi"><i class="bi bi-flag-fill"></i> Hindi</a></li>
+        <li><a class="dropdown-item lang-option" href="#" data-lang="ta"><i class="bi bi-flag"></i> Tamil</a></li>
+      </ul>
+    </div>
+
+    <nav class="d-flex align-items-center">
+      <ul class="nav ms-auto" style="font-weight: bold; margin-right:10px;">
+        <li class="nav-item">
+          <a class="nav-link" href="/" data-lang="home">
+            <i class="bi bi-house-door-fill"></i> Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/crop_advisor" data-lang="crop_advisor">
+            <i class="bi bi-bar-chart-line"></i> Crop Advisor
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/disease_check" data-lang="disease_check">
+            <i class="bi bi-shield-plus"></i> Disease Check
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/ai_assistant" data-lang="ai_assistant">
+            <i class="bi bi-chat-dots"></i> AI Assistant
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/voice" data-lang="voice">
+            <i class="bi bi-mic-fill"></i> Voice Support
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/weather" data-lang="weather">
+            <i class="bi bi-cloud-sun"></i> Weather
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main content -->
+  <main class="container my-4 content-box" style="flex:1;">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer style="background:#111; color:#ddd; padding:50px 20px 20px; font-family:Poppins, sans-serif; margin-top:auto;">
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:40px; max-width:1200px; margin:auto;">
+      <div>
+        <h2 style="color:#fff; margin-bottom:15px;">🌱 CropAI</h2>
+        <p style="font-size:0.95rem; line-height:1.6;" data-lang-footer="description">
+          Get personalized crop recommendation, disease and expert agricultural
+          advice powered by artificial intelligence to maximize your harvest and income
+        </p>
+      </div>
+      <div>
+        <h3 style="color:#fff; margin-bottom:15px;" data-lang-footer="services">Services</h3>
+        <ul style="list-style:none; padding:0; margin:0;">
+          <li style="margin-bottom:10px;"><a href="/crop_advisor" style="color:#ddd; text-decoration:none;" data-lang-footer="crop_recommendations">Crop Recommendations</a></li>
+          <li style="margin-bottom:10px;"><a href="/disease_check" style="color:#ddd; text-decoration:none;" data-lang-footer="disease_detection">Disease Detection</a></li>
+          <li style="margin-bottom:10px;"><a href="/weather" style="color:#ddd; text-decoration:none;" data-lang-footer="weather_forecasting">Weather Forecasting</a></li>
+          <li style="margin-bottom:10px;"><a href="/ai_assistant" style="color:#ddd; text-decoration:none;" data-lang-footer="ai_assistant">AI Assistant</a></li>
+          <li style="margin-bottom:10px;"><a href="/voice" style="color:#ddd; text-decoration:none;" data-lang-footer="voice_support">Voice Support</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:#fff; margin-bottom:15px;" data-lang-footer="contact">Contact</h3>
+        <p style="margin:5px 0;">📧 tech-innovators@cropai.com</p>
+        <p style="margin:5px 0;">📞 +91-8248128624</p>
+        <p style="margin:5px 0;">🌍 Available languages: Hindi, English, Tamil</p>
+      </div>
+    </div>
+    <div style="border-top:1px solid #333; text-align:center; margin-top:30px; padding-top:15px; font-size:0.9rem; color:#aaa;">
+      <p style="margin:0;">&copy; 2025 CropAI. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/main.js"></script>
+
+  <script>
+    const translations = {
+      hi: {
+        logo: "फसल एआई",
+        home: "होम",
+        crop_advisor: "फसल सलाहकार",
+        disease_check: "रोग जाँच",
+        ai_assistant: "एआई सहायक",
+        voice: "वॉयस सहायता",
+        weather: "मौसम",
+        description: "व्यक्तिगत फसल सिफारिश, रोग और विशेषज्ञ कृषि सलाह एआई द्वारा संचालित",
+        services: "सेवाएँ",
+        crop_recommendations: "फसल सिफारिश",
+        disease_detection: "रोग पहचान",
+        weather_forecasting: "मौसम पूर्वानुमान",
+        ai_assistant: "एआई सहायक",
+        voice_support: "वॉयस सहायता",
+        contact: "संपर्क"
+      },
+      ta: {
+        logo: "பயிர் AI",
+        home: "முகப்பு",
+        crop_advisor: "பயிர் ஆலோசகர்",
+        disease_check: "நோய் பரிசோதனை",
+        ai_assistant: "ஏ.ஐ உதவியாளர்",
+        voice: "ஒலி ஆதரவு",
+        weather: "வானிலை",
+        description: "பயிர் பரிந்துரை, நோய் மற்றும் நிபுணர் விவசாய ஆலோசனைகள் எய்ஐ மூலம்",
+        services: "சேவைகள்",
+        crop_recommendations: "பயிர் பரிந்துரை",
+        disease_detection: "நோய் கண்டறிதல்",
+        weather_forecasting: "வானிலை முன்னறிவிப்பு",
+        ai_assistant: "ஏ.ஐ உதவியாளர்",
+        voice_support: "ஒலி ஆதரவு",
+        contact: "தொடர்பு"
+      }
+    };
+
+    const logoText = document.getElementById("logo-text");
+
+    // Language dropdown options
+    document.querySelectorAll(".lang-option").forEach(item => {
+      item.addEventListener("click", function(e) {
+        e.preventDefault();
+        const lang = this.dataset.lang;
+        if (translations[lang]) {
+          logoText.innerText = translations[lang].logo || "Crop AI";
+          document.querySelectorAll("[data-lang]").forEach(el => {
+            if (translations[lang][el.dataset.lang]) el.innerText = translations[lang][el.dataset.lang];
+          });
+          document.querySelectorAll("[data-lang-footer]").forEach(el => {
+            if (translations[lang][el.dataset.langFooter]) el.innerText = translations[lang][el.dataset.langFooter];
+          });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">🌿 Plant Disease Detection</h2>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <label class="form-label">Choose image (leaf/plant)</label>
+      <input class="form-control mb-3" type="file" id="disease-image" accept="image/*" />
+      <button id="detect-btn" class="btn btn-outline-success btn-lg">Detect Disease</button>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h5>Detection History</h5>
+      <div id="disease-history" style="max-height:400px; overflow-y:auto;"></div>
+
+      <!-- ✅ Clear History Button -->
+      <div class="text-end mt-3">
+        <button id="clear-disease" class="btn btn-danger btn-sm">🗑️ Clear History</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const diseaseTips = {
+    "Healthy": "✅ Your plant is healthy! Maintain regular watering and good soil nutrition.",
+    "Rice Blast": "💡 Tips: Avoid excessive nitrogen fertilizer. Use resistant rice varieties. Remove infected leaves and keep fields dry.",
+    "Tomato Leaf Curl Virus": "💡 Tips: Remove and destroy infected plants. Control whiteflies. Avoid planting near infected crops.",
+    "Potato Late Blight": "💡 Tips: Avoid waterlogging. Spray Mancozeb or Metalaxyl. Remove infected leaves promptly.",
+    "Wheat Rust": "💡 Tips: Use rust-resistant wheat varieties. Spray Propiconazole fungicide if needed. Rotate crops.",
+    "Maize Leaf Spot": "💡 Tips: Rotate crops. Spray Azoxystrobin. Remove infected leaves to prevent spread."
+};
+
+// ========== Detect Disease ==========
+document.getElementById("detect-btn").addEventListener("click", async () => {
+    const fileInput = document.getElementById("disease-image");
+    const historyBox = document.getElementById("disease-history");
+
+    if (!fileInput.files.length) {
+        alert("⚠️ Please choose an image first.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("image", fileInput.files[0]);
+
+    // Show loading
+    const loadingEntry = document.createElement("div");
+    loadingEntry.innerHTML = `⏳ Detecting disease for <strong>${fileInput.files[0].name}</strong>...`;
+    historyBox.appendChild(loadingEntry);
+    historyBox.scrollTop = historyBox.scrollHeight;
+
+    try {
+        const res = await fetch("/api/detect", { method: "POST", body: formData });
+        const data = await res.json();
+
+        // Remove loading message
+        historyBox.removeChild(loadingEntry);
+
+        if (data.success) {
+            const disease = data.result;
+            const solution = data.solution;
+            const tips = diseaseTips[disease] || "No tips available for this disease.";
+
+            const entry = document.createElement("div");
+            entry.style.borderBottom = "1px solid #ccc";
+            entry.style.padding = "10px 0";
+            entry.innerHTML = `
+                <strong>File:</strong> ${fileInput.files[0].name}<br>
+                <strong>Disease:</strong> ${disease}<br>
+                <strong>Solution:</strong> ${solution}<br>
+                <strong>Tips & Recovery:</strong> ${tips}
+            `;
+            historyBox.appendChild(entry);
+            historyBox.scrollTop = historyBox.scrollHeight;
+
+            saveDiseaseHistory();
+        } else {
+            const entry = document.createElement("div");
+            entry.innerHTML = `<span class="text-danger">Error: ${data.error}</span>`;
+            historyBox.appendChild(entry);
+        }
+    } catch (err) {
+        const entry = document.createElement("div");
+        entry.innerHTML = `<span class="text-danger">Server error: ${err}</span>`;
+        historyBox.appendChild(entry);
+    }
+});
+
+// ========== Save & Load from localStorage ==========
+function saveDiseaseHistory() {
+    let history = document.getElementById("disease-history").innerHTML;
+    localStorage.setItem("diseaseHistory", history);
+}
+
+window.onload = () => {
+    let saved = localStorage.getItem("diseaseHistory");
+    if (saved) {
+        document.getElementById("disease-history").innerHTML = saved;
+    }
+};
+
+// ========== Clear History with Confirmation ==========
+document.getElementById("clear-disease").addEventListener("click", async () => {
+    if (!confirm("⚠️ Are you sure you want to clear all disease detection history? This action cannot be undone.")) {
+        return; // Cancelled by user
+    }
+
+    document.getElementById("disease-history").innerHTML = "";
+    localStorage.removeItem("diseaseHistory");
+
+    // Also clear server-side DB history
+    try {
+        await fetch("/clear_history", { method: "POST" });
+        alert("✅ History cleared successfully!");
+    } catch (e) {
+        console.error("Failed to clear server history:", e);
+        alert("❌ Failed to clear history on server.");
+    }
+});
+</script>
+{% endblock %}

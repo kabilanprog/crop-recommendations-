@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Report</title>
+    <style>
+        body {
+            font-family: "Poppins", Arial, sans-serif;
+            background: url("{{ url_for('static', filename='css/green.jpg') }}") no-repeat center center/cover;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.2rem;
+            margin-top: 10px; /* 🔹 Reduced top spacing */
+            color: #2c3e50;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        form {
+            margin: 15px auto;
+        }
+        input[type="text"] {
+            padding: 8px 10px;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            border: 1px solid #aaa;
+            width: 230px;  /* 🔹 Slightly smaller width */
+            height: 42px;  /* 🔹 Matches button height */
+            outline: none;
+        }
+        .animated-btn {
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            background: #28a745;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            height: 42px; /* 🔹 Aligns perfectly with input */
+        }
+        .animated-btn:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.3);
+        }
+        .animated-btn:active {
+            transform: scale(0.97);
+        }
+        .card {
+            margin: 20px auto;
+            max-width: 400px;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+        }
+        .city {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #34495e;
+        }
+        .info {
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 🔹 Navbar comes from base.html -->
+
+    <h1>🌤 Weather Report</h1>
+
+    <!-- Search Form -->
+    <form method="POST" class="d-flex justify-content-center align-items-center gap-2 mb-4">
+        <input type="text" name="city" placeholder="Enter city name" 
+               value="{{ weather.city if weather else request.form.get('city','') }}">
+        <button type="submit" class="animated-btn">Check</button>
+    </form>
+
+    <!-- Weather Data -->
+    {% if weather %}
+    <div class="card">
+        <div class="city">{{ weather.city }}, {{ weather.country }}</div>
+        <div class="info">🌡 Temp: {{ weather.temp }}°C (Feels like {{ weather.feels_like }}°C)</div>
+        <div class="info">💧 Humidity: {{ weather.humidity }}%</div>
+        <div class="info">💨 Wind: {{ weather.wind }} m/s</div>
+        <div class="info">☁ Condition: {{ weather.description }}</div>
+    </div>
+    {% elif request.method == 'POST' %}
+    <div class="card">
+        <div class="city">No results for "{{ request.form.get('city') }}"</div>
+    </div>
+    {% endif %}
+
+    <!-- 🔹 Footer comes from base.html -->
+</body>
+</html>
+{% endblock %}
